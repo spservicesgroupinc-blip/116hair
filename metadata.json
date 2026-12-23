@@ -1,0 +1,8 @@
+{
+  "name": "116 Hair",
+  "description": "Contemporary hair atelier in SoHo, New York offering architectural cuts, dimensional color, botanical scalp rituals, and effortless online appointment booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

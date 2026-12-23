@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-canvas: #F7F7F5;
+  --color-surface: #FFFFFF;
+  --color-obsidian: #111214;
+  --color-obsidian-elevated: #1B1D20;
+  --color-ink: #141517;
+  --color-ink-muted: #4A4D52;
+  --color-ink-subtle: #696E76;
+  --color-hairline: #E4E4DF;
+  --color-cypress: #1F3A33;
+  --color-cypress-hover: #162B25;
+  --color-cypress-tint: #EEF3F1;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* Smooth, slow photo crossfade & subtle Ken Burns motion (compositor-only: transform & opacity) */
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1.075) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.01) translate3d(0, -1.2%, 0);
+  }
+}
+
+.photo-ken-burns {
+  animation: kenBurnsSlow 14s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Gentle horizontal shake for form validation errors */
+@keyframes gentleShake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  36% {
+    transform: translate3d(6px, 0, 0);
+  }
+  54% {
+    transform: translate3d(-5px, 0, 0);
+  }
+  72% {
+    transform: translate3d(4px, 0, 0);
+  }
+  88% {
+    transform: translate3d(-2px, 0, 0);
+  }
+}
+
+.animate-gentle-shake {
+  animation: gentleShake 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Silky editorial fade-in for crossfaded quote/caption panels */
+@keyframes editorialFadeIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-editorial-fade {
+  animation: editorialFadeIn 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Mobile slide-out drawer smooth spring-deceleration */
+.drawer-spring {
+  transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Slow, smooth scroll reveal helper (compositor-only) */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 1150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1150ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .photo-ken-burns,
+  .animate-gentle-shake,
+  .animate-editorial-fade {
+    animation: none !important;
+  }
+  .reveal-base {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.service-carousel-track {
+  padding-inline: 1.25rem;
+  scroll-padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .service-carousel-track {
+    padding-inline: 2rem;
+    scroll-padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .service-carousel-track {
+    padding-inline: max(2rem, calc((100vw - 1200px) / 2 + 2rem));
+    scroll-padding-inline: max(2rem, calc((100vw - 1200px) / 2 + 2rem));
+  }
+}
+
+/* Warm editorial color grade so authentic salon photographs match the site's sandstone & obsidian palette */
+.shop-photo-grade {
+  filter: brightness(0.91) contrast(1.07) saturate(0.80) sepia(0.14);
+}
+
+
+
