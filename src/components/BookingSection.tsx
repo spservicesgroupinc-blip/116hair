@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Calendar,
   Check,
+  ChevronDown,
   Download,
   Trash2,
 } from 'lucide-react';
@@ -34,6 +35,9 @@ interface BookingSectionProps {
 }
 
 type BookingStep = 1 | 2 | 3;
+
+const selectStyle =
+  'mt-2 block min-h-12 w-full min-w-0 rounded-[10px] border border-[#D7D7D0] bg-white px-3 text-base font-normal text-[#141517] focus-visible:outline-[#1F3A33] disabled:bg-[#F7F7F5]';
 
 export function BookingSection({
   selectedServiceIds,
@@ -95,6 +99,8 @@ export function BookingSection({
       existingBookings: savedBookings,
     });
   }, [selectedDateISO, stylistId, totalDurationMinutes, savedBookings]);
+
+  const openSlots = availableSlots.filter((slot) => slot.available);
 
   // Clear time slot if it is no longer available after changing services or stylist
   useEffect(() => {
@@ -487,89 +493,57 @@ export function BookingSection({
                         </div>
                       )}
 
-                      <div className="mt-5 divide-y divide-[#E4E4DF] border-t border-b border-[#E4E4DF]">
-                        {SALON_SERVICES.map((service) => {
-                          const isChecked = selectedServiceIds.includes(service.id);
-                          return (
-                            <button
+                      <details className="group mt-4 rounded-[10px] border border-[#D7D7D0] bg-white">
+                        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-base text-[#141517] [&::-webkit-details-marker]:hidden">
+                          <span aria-live="polite">
+                            {selectedServices.length === 0
+                              ? 'Select services'
+                              : selectedServices.length === 1
+                                ? selectedServices[0].name
+                                : selectedServices.length + ' services selected'}
+                          </span>
+                          <ChevronDown aria-hidden="true" className="size-5 shrink-0 group-open:rotate-180" />
+                        </summary>
+                        <div className="max-h-[min(40svh,18rem)] overflow-y-auto divide-y divide-[#E4E4DF] border-t border-[#E4E4DF]">
+                          {SALON_SERVICES.map((service) => (
+                            <label
                               key={service.id}
-                              type="button"
-                              role="checkbox"
-                              aria-checked={isChecked}
-                              onClick={() => {
-                                onToggleService(service.id);
-                                if (errors.services) setErrors({});
-                              }}
-                              className={`w-full min-h-[56px] py-3.5 px-3 -mx-0 text-left flex items-center justify-between gap-4 cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#1F3A33] ${
-                                isChecked ? 'bg-[#EEF3F1]/70' : 'hover:bg-[#F7F7F5]'
-                              }`}
+                              className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-[#F7F7F5] has-checked:bg-[#EEF3F1]"
                             >
-                              <div className="flex items-center gap-3.5 min-w-0">
-                                <span
-                                  aria-hidden="true"
-                                  className={`w-5 h-5 rounded-[6px] border flex items-center justify-center shrink-0 transition-colors ${
-                                    isChecked
-                                      ? 'bg-[#1F3A33] border-[#1F3A33] text-white'
-                                      : 'border-[#C6C6BE] bg-white'
-                                  }`}
-                                >
-                                  {isChecked && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                              <input
+                                type="checkbox"
+                                checked={selectedServiceIds.includes(service.id)}
+                                onChange={() => {
+                                  onToggleService(service.id);
+                                  if (errors.services) setErrors({});
+                                }}
+                                className="size-5 shrink-0 accent-[#1F3A33]"
+                              />
+                              <span className="flex-1 text-[15px] font-medium text-[#141517]">
+                                {service.name}
+                                <span className="block text-[13px] font-normal text-[#696E76]">
+                                  {formatDuration(service.durationMinutes)} · {service.categoryLabel}
                                 </span>
-                                <div className="min-w-0">
-                                  <span className="block text-[15px] font-medium text-[#141517] truncate">
-                                    {service.name}
-                                  </span>
-                                  <span className="block text-[13px] text-[#696E76] tabular-nums">
-                                    {formatDuration(service.durationMinutes)} · {service.categoryLabel}
-                                  </span>
-                                </div>
-                              </div>
-
-                              <span className="text-[15px] font-semibold tabular-nums text-[#141517] shrink-0">
-                                ${service.price}
                               </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Specialist choice */}
-                      <div className="mt-8">
-                        <h3 className="text-[16px] font-semibold text-[#141517]">
-                          Preferred specialist
-                        </h3>
-                        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {STYLISTS.map((stylist) => {
-                            const isSelected = stylistId === stylist.id;
-                            return (
-                              <button
-                                key={stylist.id}
-                                type="button"
-                                aria-pressed={isSelected}
-                                onClick={() => setStylistId(stylist.id)}
-                                className={`min-h-[68px] p-4 rounded-[10px] border text-left cursor-pointer transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#1F3A33] ${
-                                  isSelected
-                                    ? 'border-[#1F3A33] bg-[#EEF3F1]/60'
-                                    : 'border-[#E4E4DF] bg-white hover:border-[#B8B8B0]'
-                                }`}
-                              >
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="text-[15px] font-semibold text-[#141517]">
-                                    {stylist.name}
-                                  </span>
-                                  {isSelected && (
-                                    <Check
-                                      className="w-4 h-4 text-[#1F3A33] shrink-0 stroke-[2]"
-                                      aria-hidden="true"
-                                    />
-                                  )}
-                                </div>
-                                <p className="mt-0.5 text-[13px] text-[#696E76]">{stylist.role}</p>
-                              </button>
-                            );
-                          })}
+                              <span className="text-[15px] font-semibold">${service.price}</span>
+                            </label>
+                          ))}
                         </div>
-                      </div>
+                      </details>
+
+                      <label className="mt-5 block font-semibold text-[#141517]">
+                        Preferred specialist
+                        <select
+                          className={selectStyle}
+                          value={stylistId}
+                          onChange={(event) => setStylistId(event.target.value)}
+                        >
+                          {STYLISTS.map((stylist) => (
+                            <option key={stylist.id} value={stylist.id}>{stylist.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <p className="mt-1 text-sm text-[#696E76]">{selectedStylist.role}</p>
 
                       <div className="mt-8 flex justify-end">
                         <button
@@ -612,101 +586,53 @@ export function BookingSection({
                         </div>
                       )}
 
-                      {/* 14-day studio calendar selector */}
-                      <div className="mt-6">
-                        <p className="text-[13px] font-medium text-[#696E76] mb-3">
-                          Upcoming Dates · Closed Mondays
-                        </p>
-                        <div className="grid grid-cols-3 sm:grid-cols-7 gap-2">
-                          {bookableDays.map((day) => {
-                            const isSelected = day.dateISO === selectedDateISO;
-                            return (
-                              <button
-                                key={day.dateISO}
-                                type="button"
-                                disabled={!day.isAvailable}
-                                aria-pressed={isSelected}
-                                aria-label={`${day.dayName}, ${day.monthShort} ${day.dayNumber}${
-                                  day.closedReason ? `, ${day.closedReason}` : ''
-                                }`}
-                                onClick={() => {
-                                  setSelectedDateISO(day.dateISO);
-                                  setSelectedSlotMinutes(null);
-                                  setSelectedSlotLabel('');
-                                  if (errors.dateTime) setErrors({});
-                                }}
-                                className={`min-h-[68px] py-2.5 px-2 rounded-[10px] border text-center transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[#1F3A33] ${
-                                  !day.isAvailable
-                                    ? 'border-[#ECECE8] bg-[#F7F7F5] text-[#A2A6AE] cursor-not-allowed'
-                                    : isSelected
-                                      ? 'border-[#1F3A33] bg-[#1F3A33] text-white cursor-pointer'
-                                      : 'border-[#E4E4DF] bg-white text-[#141517] hover:border-[#141517] cursor-pointer'
-                                }`}
-                              >
-                                <span
-                                  className={`block text-[11px] font-medium ${
-                                    isSelected ? 'text-white/80' : 'text-[#696E76]'
-                                  }`}
-                                >
-                                  {day.dayName}
-                                </span>
-                                <span className="block text-[17px] font-semibold tabular-nums mt-0.5">
-                                  {day.dayNumber}
-                                </span>
-                                <span
-                                  className={`block text-[11px] mt-0.5 truncate ${
-                                    isSelected ? 'text-white/80' : 'text-[#696E76]'
-                                  }`}
-                                >
-                                  {day.isAvailable ? day.monthShort : 'Closed'}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
+                      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <label className="min-w-0 font-medium text-[#141517]">
+                          Date
+                          <select
+                            className={selectStyle}
+                            value={selectedDateISO}
+                            onChange={(event) => {
+                              setSelectedDateISO(event.target.value);
+                              setSelectedSlotMinutes(null);
+                              setSelectedSlotLabel('');
+                              setErrors({});
+                            }}
+                          >
+                            {bookableDays.map((day) => (
+                              <option key={day.dateISO} value={day.dateISO} disabled={!day.isAvailable}>
+                                {day.dayName}, {day.monthShort} {day.dayNumber}
+                                {!day.isAvailable && ' · ' + (day.closedReason || 'Closed')}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="min-w-0 font-medium text-[#141517]">
+                          Time
+                          <select
+                            className={selectStyle}
+                            disabled={!openSlots.length}
+                            value={selectedSlotMinutes ?? ''}
+                            onChange={(event) => {
+                              const slot = openSlots.find((item) => item.startMinutes === Number(event.target.value));
+                              if (!slot) return;
+                              setSelectedSlotMinutes(slot.startMinutes);
+                              setSelectedSlotLabel(slot.label);
+                              setErrors({});
+                            }}
+                          >
+                            <option value="" disabled>{openSlots.length ? 'Select a time' : 'No times available'}</option>
+                            {openSlots.map((slot) => (
+                              <option key={slot.startMinutes} value={slot.startMinutes}>{slot.label}</option>
+                            ))}
+                          </select>
+                        </label>
                       </div>
-
-                      {/* Time slot grid */}
-                      <div className="mt-8">
-                        <p className="text-[13px] font-medium text-[#696E76] mb-3">
-                          Available Times for {formatDateISO(selectedDateISO)}
+                      {!openSlots.length && (
+                        <p role="status" className="mt-3 text-sm text-[#696E76]">
+                          No times fit this visit. Try another day or specialist.
                         </p>
-
-                        {availableSlots.length === 0 ? (
-                          <p className="py-6 text-[15px] text-[#696E76] border-t border-b border-[#E4E4DF]">
-                            No sessions fit this duration on the selected date. Try another day or
-                            specialist.
-                          </p>
-                        ) : (
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                            {availableSlots.map((slot) => {
-                              const isSelected = selectedSlotMinutes === slot.startMinutes;
-                              return (
-                                <button
-                                  key={slot.startMinutes}
-                                  type="button"
-                                  disabled={!slot.available}
-                                  aria-pressed={isSelected}
-                                  onClick={() => {
-                                    setSelectedSlotMinutes(slot.startMinutes);
-                                    setSelectedSlotLabel(slot.label);
-                                    if (errors.dateTime) setErrors({});
-                                  }}
-                                  className={`min-h-[46px] px-3 py-2.5 rounded-[10px] border text-[14px] font-medium tabular-nums transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#1F3A33] ${
-                                    !slot.available
-                                      ? 'border-[#ECECE8] bg-[#F7F7F5] text-[#A2A6AE] line-through cursor-not-allowed'
-                                      : isSelected
-                                        ? 'border-[#1F3A33] bg-[#1F3A33] text-white cursor-pointer'
-                                        : 'border-[#D7D7D0] bg-white text-[#141517] hover:border-[#141517] cursor-pointer active:scale-[0.97]'
-                                  }`}
-                                >
-                                  {slot.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
+                      )}
 
                       <div className="mt-8 flex items-center justify-between gap-3">
                         <button

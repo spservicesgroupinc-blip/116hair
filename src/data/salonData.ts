@@ -1,3 +1,6 @@
+import heroWaves from '../assets/images/hero-waves.webp';
+// Ionela Mat, Unsplash License https://unsplash.com/photos/lps3FolQ6Ro
+import heroHighlights from '../assets/images/hero-highlights.webp';
 import heroHairEditorial from '../assets/images/hero_hair_editorial_1798017560912.jpg';
 import heroColorAtelier from '../assets/images/hero_color_atelier_1798017564187.jpg';
 import lookbookTextureWaves from '../assets/images/lookbook_texture_waves_1798017564215.jpg';
@@ -81,14 +84,12 @@ export const SALON_INFO = {
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
-    id: 'salon-stations',
-    image: '/assets/aistudio/Screenshot_2026-12-22_152715_61ecc2ad.png',
-    alt: 'Inside One Sixteen Hair Salon in Garrett Indiana showing black and brushed-steel styling stations, framed mirrors, and greenery along the crown molding',
+    id: 'chestnut-waves',
+    image: heroWaves,
+    alt: 'Sunlight catching soft waves in chestnut hair',
     kicker: 'Garrett, Indiana · 116 N Cowen St',
-    caption: 'Our modern styling stations in the heart of downtown Garrett.',
-    focalPosition: 'object-[50%_38%]',
-    cropBottomOverlay: true,
-    editorialGrade: true,
+    caption: 'Soft waves and warm chestnut tones.',
+    focalPosition: 'object-[94%_center]',
   },
   {
     id: 'dimensional-color',
@@ -99,13 +100,12 @@ export const HERO_SLIDES: HeroSlide[] = [
     focalPosition: 'object-[50%_22%]',
   },
   {
-    id: 'salon-archway',
-    image: '/assets/aistudio/Screenshot_2026-12-22_152655_dc03f1a4.png',
-    alt: 'Spacious One Sixteen Hair Salon floor with styling chairs and signature oversized black shears mounted over the archway',
-    kicker: 'Downtown Garrett · Welcoming Studio Floor',
-    caption: 'An airy, unhurried salon floor designed for relaxed one-on-one visits.',
-    focalPosition: 'object-[50%_26%]',
-    editorialGrade: true,
+    id: 'highlights',
+    image: heroHighlights,
+    alt: 'A stylist brushing highlights onto a section of hair over foil',
+    kicker: 'Hair Color · Highlights',
+    caption: 'Highlights painted by hand.',
+    focalPosition: 'object-[59%_center]',
   },
   {
     id: 'precision-craft',
