@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Menu, X } from 'lucide-react';
 import { SALON_INFO } from '../data/salonData';
 import { BrandLogo } from './BrandLogo';
 
@@ -24,15 +24,30 @@ export function Navbar({
   onNavigate,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [showBookingLink, setShowBookingLink] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
+    const hero = document.getElementById('top');
+    const booking = document.getElementById('booking');
+    const serviceButton = document.getElementById('service-booking');
     let rafId = 0;
     const handleScroll = () => {
       if (rafId) return;
       rafId = window.requestAnimationFrame(() => {
         const y = window.scrollY;
         setScrolled(y > 48);
+        if (hero && booking && window.innerWidth < 768) {
+          const button = serviceButton?.getBoundingClientRect();
+          const height = window.innerHeight;
+          setShowBookingLink(
+            hero.getBoundingClientRect().bottom <= 64 &&
+            booking.getBoundingClientRect().top >= height &&
+            (!button || button.bottom <= 64 || button.top >= height)
+          );
+        } else {
+          setShowBookingLink(false);
+        }
         const docHeight =
           document.documentElement.scrollHeight - document.documentElement.clientHeight;
         const progress = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
@@ -42,8 +57,10 @@ export function Navbar({
     };
 
     handleScroll();
+    window.addEventListener('resize', handleScroll);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
+      window.removeEventListener('resize', handleScroll);
       window.removeEventListener('scroll', handleScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
@@ -65,8 +82,23 @@ export function Navbar({
     onNavigate(sectionId);
   };
 
+  const bookingLinkVisible = showBookingLink && !isDrawerOpen;
+
   return (
     <>
+      <a
+        href="#booking"
+        inert={!bookingLinkVisible}
+        className={`fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/30 bg-cypress py-2 pr-4 pl-2 text-sm font-semibold text-white shadow-[0_6px_22px_#102a2450] transition-[translate,opacity] duration-500 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cypress motion-reduce:transition-none md:hidden ${
+          bookingLinkVisible ? 'translate-x-0 opacity-100' : 'translate-x-[125%] opacity-0'
+        }`}
+      >
+        <span className="grid size-8 place-items-center rounded-full bg-[#F4E9D6] text-cypress">
+          <CalendarDays className="size-[18px]" aria-hidden="true" />
+        </span>
+        Book appointment
+        <ArrowUpRight className="size-4" aria-hidden="true" />
+      </a>
       <header
         className={`fixed top-0 inset-x-0 z-40 transition-colors duration-500 ${
           scrolled

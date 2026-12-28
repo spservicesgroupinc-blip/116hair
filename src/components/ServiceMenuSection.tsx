@@ -478,6 +478,7 @@ export function ServiceMenuSection({
 
             <button
               type="button"
+              id="service-booking"
               onClick={onProceedToBooking}
               className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-[10px] bg-[#1F3A33] text-white text-[14px] font-medium hover:bg-[#162B25] active:scale-[0.97] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A33] self-start sm:self-auto"
             >
