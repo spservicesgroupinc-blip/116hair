@@ -71,14 +71,14 @@ export function EditorialFadeGallery({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-10 border-b border-white/15">
             <div className="max-w-[560px]">
               <p className="text-[13px] font-medium tracking-[0.02em] text-white/65 mb-3">
-                The Salon Lookbook · Signature Craft
+                Around the salon
               </p>
               <h2
                 id="gallery-heading"
                 className="font-serif text-[clamp(2.1rem,3.6vw,3.15rem)] leading-[1.08] tracking-[-0.02em] text-white"
                 style={{ textWrap: 'balance' }}
               >
-                Quiet craft, finished in natural window light.
+                Ideas for your next look.
               </h2>
             </div>
 

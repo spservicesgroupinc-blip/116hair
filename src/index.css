@@ -163,3 +163,21 @@
 
 
 
+
+@media (width < 48rem) {
+  html {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .floating-booking {
+      animation: booking-arrival 500ms ease-out 250ms backwards;
+    }
+  }
+}
+
+@keyframes booking-arrival {
+  from {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}

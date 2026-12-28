@@ -14,7 +14,7 @@ export function Footer({ onNavigate }: FooterProps) {
 
   return (
     <footer className="bg-[#111214] text-white/80 border-t border-white/10">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-14 sm:py-16">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 pt-14 pb-[calc(6rem+env(safe-area-inset-bottom))] md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/12">
           <div className="md:col-span-5">
             <a
@@ -26,8 +26,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <BrandLogo tone="on-dark" size="footer" />
             </a>
             <p className="mt-4 max-w-[36ch] text-[14px] leading-[1.6] text-white/65">
-              Precision cuts, dimensional color, and restorative botanical scalp rituals in
-              downtown Garrett, Indiana.
+              Stop in and say hi!
             </p>
           </div>
 
@@ -46,9 +45,9 @@ export function Footer({ onNavigate }: FooterProps) {
             <ul className="space-y-2">
               {[
                 { id: 'services', label: 'Service Menu' },
-                { id: 'gallery', label: 'Salon Lookbook' },
-                { id: 'testimonials', label: 'Client Impressions' },
-                { id: 'booking', label: 'Online Booking' },
+                { id: 'gallery', label: 'Gallery' },
+                { id: 'testimonials', label: 'Reviews' },
+                { id: 'booking', label: 'Plan your visit' },
               ].map((item) => (
                 <li key={item.id}>
                   <a

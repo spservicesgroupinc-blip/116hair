@@ -72,7 +72,7 @@ export function HeroSection({ onBookNow, onExploreServices }: HeroSectionProps) 
       </div>
 
       {/* Foreground editorial content */}
-      <div className="relative z-30 max-w-[1280px] w-full mx-auto px-5 sm:px-8 pt-28 pb-14 sm:pb-16 lg:pb-20">
+      <div className="relative z-30 max-w-[1280px] w-full mx-auto px-5 sm:px-8 pt-28 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-16 lg:pb-20">
         <div className="max-w-[700px]">
           <p className="text-[13px] sm:text-[14px] font-medium tracking-[0.04em] text-white/85 mb-4">
             {HERO_SLIDES[0].kicker}
@@ -82,19 +82,18 @@ export function HeroSection({ onBookNow, onExploreServices }: HeroSectionProps) 
             className="font-serif font-normal text-[clamp(2.65rem,5.4vw,4.75rem)] leading-[1.04] tracking-[-0.02em] text-white"
             style={{ textWrap: 'balance' }}
           >
-            Architectural hair, shaped for natural light and effortless grow-out.
+            Come for the hair. Stay for the laughs.
           </h1>
 
-          <p className="mt-5 max-w-[54ch] text-[16px] sm:text-[17px] leading-[1.58] text-white/85">
-            A calm, modern hair and color salon in downtown Garrett, Indiana. Precision dry-finished
-            cuts, hand-painted dimensional color, and restorative botanical scalp rituals.
+          <p className="hidden md:block mt-5 max-w-[54ch] text-[16px] sm:text-[17px] leading-[1.58] text-white/85">
+            Thinking about bangs again? Let’s talk before we pick up the scissors.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4 sm:gap-6">
             <button
               type="button"
               onClick={onBookNow}
-              className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-[10px] bg-white text-[#141517] text-[15px] font-semibold tracking-[0.005em] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#ECECE8] active:scale-[0.97] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
+              className="hidden md:inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-[10px] bg-white text-[#141517] text-[15px] font-semibold tracking-[0.005em] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#ECECE8] active:scale-[0.97] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
             >
               Book an Appointment
             </button>
@@ -104,7 +103,7 @@ export function HeroSection({ onBookNow, onExploreServices }: HeroSectionProps) 
               onClick={onExploreServices}
               className="inline-flex items-center gap-2 min-h-[48px] px-2 text-[15px] font-medium text-white/90 hover:text-white border-b border-white/40 hover:border-white transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
-              <span>Explore Service Menu</span>
+              <span>Services &amp; prices</span>
               <ArrowDownRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
             </button>
           </div>

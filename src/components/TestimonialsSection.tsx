@@ -28,14 +28,14 @@ export function TestimonialsSection() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-[#E4E4DF]">
             <div className="max-w-[560px]">
               <p className="text-[13px] font-medium text-[#696E76] mb-3">
-                Client Impressions · Verified Visits
+                Salon reviews
               </p>
               <h2
                 id="testimonials-heading"
                 className="font-serif text-[clamp(2.1rem,3.6vw,3.15rem)] leading-[1.08] tracking-[-0.02em] text-[#141517]"
                 style={{ textWrap: 'balance' }}
               >
-                How our cuts and color wear months after leaving the chair.
+                From our clients.
               </h2>
             </div>
 

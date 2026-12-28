@@ -230,18 +230,19 @@ export function BookingSection({
         <RevealOnScroll>
           <div className="max-w-[640px] pb-10">
             <p className="text-[13px] font-medium text-[#696E76] mb-3">
-              Online Reservations · Instant Confirmation
+              Appointments
             </p>
             <h2
               id="booking-heading"
               className="font-serif text-[clamp(2.1rem,3.6vw,3.15rem)] leading-[1.08] tracking-[-0.02em] text-[#141517]"
               style={{ textWrap: 'balance' }}
             >
-              Reserve your chair in downtown Garrett.
+              Plan your visit.
             </h2>
             <p className="mt-3 text-[16px] leading-[1.55] text-[#4A4D52]">
-              No deposit required to hold your time. Complimentary rescheduling up to 24 hours
-              before your visit.
+              Save your picks here. Call{' '}
+              <a className="font-semibold underline underline-offset-4 whitespace-nowrap" href={`tel:${SALON_INFO.phone.replace(/\D/g, '')}`}>{SALON_INFO.phone}</a>{' '}
+              to book.
             </p>
           </div>
         </RevealOnScroll>
@@ -255,8 +256,8 @@ export function BookingSection({
             >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E4E4DF]">
                 <h3 className="text-[15px] font-semibold text-[#141517]">
-                  Your Upcoming{' '}
-                  {visibleSavedBookings.length === 1 ? 'Reservation' : 'Reservations'} (
+                  Your saved{' '}
+                  {visibleSavedBookings.length === 1 ? 'visit' : 'visits'} (
                   <span className="tabular-nums">{visibleSavedBookings.length}</span>)
                 </h3>
                 <span className="text-[13px] text-[#696E76]">
@@ -317,7 +318,7 @@ export function BookingSection({
                               }}
                               className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[10px] bg-[#B91C1C] text-white text-[13px] font-medium hover:bg-[#991B1B] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
                             >
-                              Confirm Cancel
+                              Remove visit
                             </button>
                             <button
                               type="button"
@@ -331,11 +332,11 @@ export function BookingSection({
                           <button
                             type="button"
                             onClick={() => setPendingCancelId(booking.id)}
-                            aria-label={`Cancel reservation ${booking.confirmationCode}`}
+                            aria-label={`Remove saved visit ${booking.confirmationCode}`}
                             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-[13px] font-medium text-[#B91C1C] hover:bg-[#FEF2F2] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
                           >
                             <Trash2 className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-                            <span>Cancel</span>
+                            <span>Remove</span>
                           </button>
                         )}
                       </div>
@@ -361,17 +362,15 @@ export function BookingSection({
                 </div>
 
                 <p className="text-[13px] font-medium text-[#1F3A33] tabular-nums">
-                  Confirmed · Reference {confirmedAppointment.confirmationCode}
+                  Saved on this device · {confirmedAppointment.confirmationCode}
                 </p>
                 <h3 className="mt-2 font-serif text-[32px] sm:text-[38px] leading-[1.1] tracking-[-0.02em] text-[#141517]">
-                  We look forward to welcoming you, {confirmedAppointment.guest.fullName.split(' ')[0]}.
+                  We’ve saved your plan, {confirmedAppointment.guest.fullName.split(' ')[0]}.
                 </h3>
                 <p className="mt-3 text-[15px] leading-[1.55] text-[#4A4D52]">
-                  A confirmation note has been prepared for{' '}
-                  <strong className="font-medium text-[#141517]">
-                    {confirmedAppointment.guest.email}
-                  </strong>
-                  . Please arrive 5 minutes early for herbal tea before your consultation.
+                  Your time isn’t booked yet. Call us at{' '}
+                  <a className="font-semibold underline underline-offset-4 whitespace-nowrap" href={`tel:${SALON_INFO.phone.replace(/\D/g, '')}`}>{SALON_INFO.phone}</a>{' '}
+                  to get on the schedule.
                 </p>
 
                 {/* Receipt Rule summary table */}
@@ -384,7 +383,7 @@ export function BookingSection({
                     </dd>
                   </div>
                   <div className="py-4 flex items-baseline justify-between gap-4">
-                    <dt className="text-[#696E76]">Specialist</dt>
+                    <dt className="text-[#696E76]">Stylist</dt>
                     <dd className="font-medium text-[#141517] text-right">
                       {confirmedAppointment.stylistName}
                     </dd>
@@ -427,7 +426,7 @@ export function BookingSection({
                     onClick={handleBookAnother}
                     className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-[10px] border border-[#D7D7D0] text-[#141517] text-[14px] font-medium hover:border-[#141517] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
                   >
-                    Book Another Appointment
+                    Plan another visit
                   </button>
                 </div>
               </div>
@@ -479,9 +478,6 @@ export function BookingSection({
                       <h3 className="text-[18px] font-semibold text-[#141517]">
                         Choose your services
                       </h3>
-                      <p className="mt-1 text-[14px] text-[#696E76]">
-                        Select one or combine multiple treatments in a single visit.
-                      </p>
 
                       {errors.services && (
                         <div
@@ -532,7 +528,7 @@ export function BookingSection({
                       </details>
 
                       <label className="mt-5 block font-semibold text-[#141517]">
-                        Preferred specialist
+                        Preferred stylist
                         <select
                           className={selectStyle}
                           value={stylistId}
@@ -570,7 +566,7 @@ export function BookingSection({
                             Select date and time
                           </h3>
                           <p className="mt-1 text-[14px] text-[#696E76]">
-                            Showing live availability for {selectedStylist.name} (
+                            Suggested times for {selectedStylist.name} (
                             {formatDuration(totalDurationMinutes || 60)}).
                           </p>
                         </div>
@@ -630,7 +626,7 @@ export function BookingSection({
                       </div>
                       {!openSlots.length && (
                         <p role="status" className="mt-3 text-sm text-[#696E76]">
-                          No times fit this visit. Try another day or specialist.
+                          Try a different day or stylist to fit everything in.
                         </p>
                       )}
 
@@ -652,14 +648,14 @@ export function BookingSection({
                           onClick={handleContinueFromStep2}
                           className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-[10px] bg-[#1F3A33] text-white text-[14px] font-medium hover:bg-[#162B25] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
                         >
-                          <span>Guest Details</span>
+                          <span>Your details</span>
                           <ArrowRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
                   )}
 
-                  {/* STEP 3: Guest Details & Submit */}
+                  {/* STEP 3: Your details & Submit */}
                   {step === 3 && (
                     <form
                       noValidate
@@ -670,7 +666,7 @@ export function BookingSection({
                         Your contact details
                       </h3>
                       <p className="mt-1 text-[14px] text-[#696E76]">
-                        We send an email confirmation and one SMS reminder 24 hours prior.
+                        Saved on this device only. Call to confirm.
                       </p>
 
                       <div
@@ -803,7 +799,7 @@ export function BookingSection({
                             htmlFor="booking-notes"
                             className="block text-[14px] font-medium text-[#141517] mb-1.5"
                           >
-                            Hair Goals or Notes (Optional)
+                            Anything we should know? (optional)
                           </label>
                           <textarea
                             id="booking-notes"
@@ -811,7 +807,7 @@ export function BookingSection({
                             rows={3}
                             value={guest.notes}
                             onChange={(e) => setGuest((g) => ({ ...g, notes: e.target.value }))}
-                            placeholder="Share texture details, recent color history, or inspiration."
+                            placeholder="Maybe you’re growing out your bangs or trying a new color."
                             className="w-full px-4 py-3 rounded-[10px] border border-[#D7D7D0] bg-white text-[16px] text-[#141517] placeholder:text-[#9AA0A8] focus:outline-none focus:border-[#1F3A33] focus:ring-2 focus:ring-[#1F3A33]/25"
                           />
                         </div>
@@ -836,7 +832,7 @@ export function BookingSection({
                           className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded-[10px] bg-[#1F3A33] text-white text-[14px] font-semibold hover:bg-[#162B25] disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
                         >
                           <span>
-                            {isSubmitting ? 'Confirming Reservation...' : 'Confirm Appointment'}
+                            {isSubmitting ? 'Saving…' : 'Save my plan'}
                           </span>
                         </button>
                       </div>
@@ -844,14 +840,14 @@ export function BookingSection({
                   )}
                 </div>
 
-                {/* Right 4 columns: Contiguous Receipt Rule Appointment Summary */}
+                {/* Right 4 columns: Contiguous Receipt Rule Your visit */}
                 <aside
                   aria-label="Appointment summary"
                   className="lg:col-span-4 p-6 sm:p-8 lg:p-10 bg-[#FAF9F7] border-t lg:border-t-0 border-[#E4E4DF] flex flex-col justify-between"
                 >
                   <div>
                     <h3 className="text-[15px] font-semibold text-[#141517] pb-4 border-b border-[#E4E4DF]">
-                      Appointment Summary
+                      Your visit
                     </h3>
 
                     <div className="py-5 border-b border-[#E4E4DF]">
@@ -886,7 +882,7 @@ export function BookingSection({
 
                     <dl className="py-5 border-b border-[#E4E4DF] space-y-3 text-[14px]">
                       <div className="flex items-baseline justify-between gap-4">
-                        <dt className="text-[#696E76]">Specialist</dt>
+                        <dt className="text-[#696E76]">Stylist</dt>
                         <dd className="font-medium text-[#141517] text-right">
                           {selectedStylist.name}
                         </dd>

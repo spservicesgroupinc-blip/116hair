@@ -237,14 +237,14 @@ export function ServiceMenuSection({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E4E4DF]">
             <div className="max-w-[560px]">
               <p className="text-[13px] font-medium text-[#696E76] mb-2.5">
-                Service Menu · Transparent Pricing
+                Services &amp; prices
               </p>
               <h2
                 id="services-heading"
                 className="font-serif text-[clamp(2rem,3.4vw,3rem)] leading-[1.08] tracking-[-0.02em] text-[#141517]"
                 style={{ textWrap: 'balance' }}
               >
-                Tailored cuts, luminous color, and restorative scalp rituals.
+                The usual or something new?
               </h2>
             </div>
 
@@ -478,14 +478,13 @@ export function ServiceMenuSection({
 
             <button
               type="button"
-              id="service-booking"
               onClick={onProceedToBooking}
               className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-[10px] bg-[#1F3A33] text-white text-[14px] font-medium hover:bg-[#162B25] active:scale-[0.97] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A33] self-start sm:self-auto"
             >
               <span>
                 {selectedServices.length > 0
-                  ? 'Continue to Online Booking'
-                  : 'Reserve an Appointment'}
+                  ? 'Plan your visit'
+                  : 'Book an appointment'}
               </span>
               <ArrowRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
             </button>

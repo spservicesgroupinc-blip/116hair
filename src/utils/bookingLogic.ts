@@ -1,4 +1,4 @@
-import { SALON_SERVICES, STYLISTS, type SalonService } from '../data/salonData';
+import { SALON_INFO, SALON_SERVICES, STYLISTS, type SalonService } from '../data/salonData';
 
 export interface GuestDetails {
   fullName: string;
@@ -260,7 +260,7 @@ export function validateGuestDetails(
 
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   if (!emailPattern.test(guest.email.trim())) {
-    errors.email = 'Please enter a valid email address for confirmation.';
+    errors.email = 'Please check your email address.';
   }
 
   const phoneDigits = guest.phone.replace(/\D/g, '');
@@ -298,8 +298,8 @@ export function buildCalendarICS(appointment: BookedAppointment): string {
   const dtStart = `${y}${pad(m)}${pad(d)}T${pad(startHr)}${pad(startMin)}00`;
   const dtEnd = `${y}${pad(m)}${pad(d)}T${pad(endHr)}${pad(endMin)}00`;
 
-  const summary = `One Sixteen Hair Salon — ${appointment.serviceNames.join(', ')}`;
-  const description = `Confirmation ${appointment.confirmationCode} with ${appointment.stylistName}. Total: $${appointment.totalPrice}.`;
+  const summary = `Planned visit to One Sixteen Hair Salon — ${appointment.serviceNames.join(', ')}`;
+  const description = `Call ${SALON_INFO.phone} to confirm your visit with ${appointment.stylistName}. Estimated total: $${appointment.totalPrice}.`;
 
   return [
     'BEGIN:VCALENDAR',
