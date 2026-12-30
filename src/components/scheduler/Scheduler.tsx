@@ -5,7 +5,7 @@
 // ---------------------------------------------------------------------------
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Download } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, Download } from 'lucide-react';
 import {
   createBooking,
   isSlotConflictError,
@@ -37,14 +37,13 @@ export interface SchedulerProps {
   initialServiceId?: string | null;
 }
 
-type Step = 1 | 2 | 3 | 4;
+type Step = 1 | 2 | 3;
 type SlotsStatus = 'idle' | 'loading' | 'ready' | 'empty' | 'error';
 
 const STEP_LABELS: Record<Step, string> = {
-  1: 'Service',
-  2: 'Date & time',
-  3: 'Details',
-  4: 'Confirmed',
+  1: 'Day & time',
+  2: 'Details',
+  3: 'Confirmed',
 };
 
 const SLOT_CONFLICT_COPY = 'That time was just booked. Please pick another slot.';
@@ -57,7 +56,6 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
   const [liveMessage, setLiveMessage] = useState('');
 
   const [serviceId, setServiceId] = useState<string | null>(null);
-  const [serviceError, setServiceError] = useState<string | null>(null);
 
   const [month, setMonth] = useState<MonthCursor | null>(null);
   const [selectedDateISO, setSelectedDateISO] = useState<string | null>(null);
@@ -100,12 +98,15 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
         if (cancelled) return;
         setConfig(loaded);
         setMonth(firstMonthWithSelectableDays(loaded));
-        const preselected =
+        // Day & time is the first step, so a service is always preselected —
+        // the caller's pick if it matches a live service, otherwise the first.
+        setServiceId(
           (initialServiceId &&
             loaded.services.some((service) => service.id === initialServiceId) &&
             initialServiceId) ||
-          (loaded.services.length === 1 ? loaded.services[0].id : null);
-        setServiceId(preselected);
+            loaded.services[0]?.id ||
+            null,
+        );
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -130,7 +131,7 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
   // ---------------------------------------------------------------------
   const slotsKey = serviceId && selectedDateISO ? `${serviceId}|${selectedDateISO}` : null;
   useEffect(() => {
-    if (step !== 2 || !slotsKey) return;
+    if (step !== 1 || !slotsKey) return;
     if (loadedSlotsKeyRef.current === slotsKey && slotsStatus !== 'error') return;
 
     const [dateISO, requestedServiceId] = slotsKey.split('|');
@@ -195,16 +196,7 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
   // ---------------------------------------------------------------------
   const goToStep = (next: Step) => {
     setStep(next);
-    setLiveMessage(`Step ${next} of 4: ${STEP_LABELS[next]}.`);
-  };
-
-  const handleServiceContinue = () => {
-    if (!selectedService) {
-      setServiceError('Please choose a service to continue.');
-      return;
-    }
-    setServiceError(null);
-    goToStep(2);
+    setLiveMessage(`Step ${next} of 3: ${STEP_LABELS[next]}.`);
   };
 
   const handleSelectDate = (dateISO: string) => {
@@ -219,7 +211,7 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
       setSlotsError('Please choose an open time to continue.');
       return;
     }
-    goToStep(3);
+    goToStep(2);
   };
 
   const handleConfirmBooking = (details: GuestDetails) => {
@@ -239,7 +231,7 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
     })
       .then((created) => {
         setSummary(created);
-        setStep(4);
+        goToStep(3);
         setLiveMessage("You're booked! Confirmation details are on screen.");
       })
       .catch((error: unknown) => {
@@ -254,7 +246,7 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
           setSlotsStatus('idle');
           setSlots([]);
           loadedSlotsKeyRef.current = '';
-          goToStep(2);
+          goToStep(1);
         } else {
           setBookingError(message);
         }
@@ -266,7 +258,7 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
 
   const handleBookAnother = () => {
     setSummary(null);
-    setServiceId(null);
+    // Keep the chosen service selected so a repeat booking is two clicks.
     setSelectedDateISO(null);
     setSelectedSlot(null);
     setSlots([]);
@@ -274,7 +266,7 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
     setGuest({ fullName: '', email: '', phone: '', notes: '' });
     setGuestErrors({});
     setBookingError(null);
-    setMonth(config ? monthOf(config.today) : null);
+    setMonth(config ? firstMonthWithSelectableDays(config) : null);
     goToStep(1);
   };
 
@@ -319,14 +311,14 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="min-w-0 p-6 sm:p-8 lg:col-span-8 lg:border-r lg:border-[#E4E4DF] lg:p-10">
-            {IS_DEMO_MODE && step < 4 && (
+            {IS_DEMO_MODE && step < 3 && (
               <p className="mb-5 rounded-[8px] border border-[#E4E4DF] bg-[#FAF9F7] px-4 py-2.5 text-[13px] leading-[1.5] text-[#4A4D52]">
                 Demo mode — sample availability. No real bookings are saved yet.
               </p>
             )}
 
             <ol aria-label="Booking steps" className="mb-7 flex items-center gap-5 overflow-x-auto pb-1">
-              {(['1', '2', '3', '4'] as const).map((entry, index) => {
+              {(['1', '2', '3'] as const).map((entry, index) => {
                 const stepNumber = (index + 1) as Step;
                 const isCurrent = stepNumber === step;
                 const isPast = stepNumber < step;
@@ -358,7 +350,7 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
                       </span>
                       {STEP_LABELS[stepNumber]}
                     </span>
-                    {index < 3 && (
+                    {index < 2 && (
                       <span aria-hidden="true" className="h-px w-6 shrink-0 bg-[#E4E4DF]" />
                     )}
                   </li>
@@ -366,76 +358,34 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
               })}
             </ol>
 
-            {step === 1 && (
-              <fieldset>
-                <legend className="text-[17px] font-semibold text-[#17181B]">
-                  Choose a service
-                </legend>
-                {serviceError && (
-                  <p role="alert" className="mt-3 text-[14px] font-medium text-[#B91C1C]">
-                    {serviceError}
-                  </p>
-                )}
-                <div className="mt-4 space-y-3">
-                  {config.services.map((service) => {
-                    const checked = service.id === serviceId;
-                    return (
-                      <label
-                        key={service.id}
-                        className={[
-                          'flex cursor-pointer items-start gap-3 rounded-[12px] border p-4 transition-colors',
-                          checked
-                            ? 'border-[#1F3A33] bg-[#EEF3F1]'
-                            : 'border-[#E4E4DF] hover:border-[#8B9098]',
-                          'has-focus-visible:border-[#1F3A33]',
-                        ].join(' ')}
-                      >
-                        <input
-                          type="radio"
-                          name="sched-service"
-                          value={service.id}
-                          checked={checked}
-                          onChange={() => {
-                            setServiceId(service.id);
-                            setServiceError(null);
-                          }}
-                          className="mt-1 size-4 shrink-0 accent-[#1F3A33]"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                            <span className="break-words font-serif text-[18px] text-[#17181B]">
-                              {service.name}
-                            </span>
-                            {service.priceLabel ? (
-                              <span className="rounded-full bg-[#EEF3F1] px-2.5 py-0.5 text-[13px] font-semibold tabular-nums text-[#1F3A33]">
-                                {service.priceLabel}
-                              </span>
-                            ) : null}
-                          </span>
-                          <span className="mt-1 block text-[14px] leading-[1.5] text-[#696E76]">
-                            {formatDuration(service.durationMinutes)}
-                            {service.description ? ` · ${service.description}` : ''}
-                          </span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-                <div className="mt-7 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={handleServiceContinue}
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] bg-[#1F3A33] px-6 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#162B25] active:scale-[0.97] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A33]"
-                  >
-                    <span>Choose date &amp; time</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </fieldset>
-            )}
-
-            {step === 2 && month && (
+            {step === 1 && month && selectedService && (
               <div>
+                <div className="mb-6 max-w-sm">
+                  <label
+                    htmlFor="sched-service"
+                    className="mb-1.5 block text-[14px] font-medium text-[#17181B]"
+                  >
+                    Service
+                  </label>
+                  <select
+                    id="sched-service"
+                    value={serviceId ?? ''}
+                    onChange={(event) => {
+                      // Service change invalidates the chosen slot (different duration).
+                      setSelectedSlot(null);
+                      setServiceId(event.target.value);
+                    }}
+                    className="block min-h-12 w-full rounded-[10px] border border-[#D7D7D0] bg-white px-3 text-base font-normal text-[#17181B] focus-visible:outline-[#1F3A33]"
+                  >
+                    {config.services.map((service) => (
+                      <option key={service.id} value={service.id}>
+                        {service.name} · {formatDuration(service.durationMinutes)}
+                        {service.priceLabel ? ` · ${service.priceLabel}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
                   <MonthCalendar
                     todayISO={config.today}
@@ -464,15 +414,7 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
                     }}
                   />
                 </div>
-                <div className="mt-8 flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => goToStep(1)}
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] border border-[#D7D7D0] px-5 py-3 text-[14px] font-medium text-[#17181B] hover:border-[#17181B] active:scale-[0.97] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A33]"
-                  >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    <span>Back</span>
-                  </button>
+                <div className="mt-8 flex justify-end">
                   <button
                     type="button"
                     onClick={handleSlotContinue}
@@ -485,7 +427,7 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
               </div>
             )}
 
-            {step === 3 && selectedService && selectedSlot && selectedDateISO && (
+            {step === 2 && selectedService && selectedSlot && selectedDateISO && (
               <DetailsStep
                 serviceName={selectedService.name}
                 dateISO={selectedDateISO}
@@ -498,13 +440,13 @@ export function Scheduler({ initialServiceId = null }: SchedulerProps) {
                 bookingError={bookingError}
                 onBack={() => {
                   setBookingError(null);
-                  goToStep(2);
+                  goToStep(1);
                 }}
                 onSubmit={handleConfirmBooking}
               />
             )}
 
-            {step === 4 && summary && (
+            {step === 3 && summary && (
               <ConfirmationStep
                 summary={summary}
                 guestEmail={guest.email.trim()}
