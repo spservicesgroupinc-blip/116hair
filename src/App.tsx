@@ -6,11 +6,6 @@ import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { ServiceMenuSection } from './components/ServiceMenuSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
-import {
-  loadSavedBookings,
-  saveBookings,
-  type BookedAppointment,
-} from './utils/bookingLogic';
 
 const SECTION_IDS = ['top', 'services', 'gallery', 'testimonials', 'booking'];
 
@@ -20,9 +15,6 @@ export default function App() {
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([
     'architectural-cut',
   ]);
-  const [savedBookings, setSavedBookings] = useState<BookedAppointment[]>(() =>
-    loadSavedBookings()
-  );
 
   // Track active section in viewport for header navigation highlight
   useEffect(() => {
@@ -88,26 +80,6 @@ export default function App() {
     [handleNavigate]
   );
 
-  const handleResetSelectedServices = useCallback(() => {
-    setSelectedServiceIds(['architectural-cut']);
-  }, []);
-
-  const handleSaveBooking = useCallback((appointment: BookedAppointment) => {
-    setSavedBookings((prev) => {
-      const next = [appointment, ...prev];
-      saveBookings(next);
-      return next;
-    });
-  }, []);
-
-  const handleCancelBooking = useCallback((bookingId: string) => {
-    setSavedBookings((prev) => {
-      const next = prev.filter((b) => b.id !== bookingId);
-      saveBookings(next);
-      return next;
-    });
-  }, []);
-
   return (
     <div className="min-h-screen bg-[#111214]">
       <Navbar
@@ -141,14 +113,7 @@ export default function App() {
 
           <TestimonialsSection />
 
-          <BookingSection
-            selectedServiceIds={selectedServiceIds}
-            onToggleService={handleToggleService}
-            onResetSelectedServices={handleResetSelectedServices}
-            savedBookings={savedBookings}
-            onSaveBooking={handleSaveBooking}
-            onCancelBooking={handleCancelBooking}
-          />
+          <BookingSection selectedServiceIds={selectedServiceIds} />
         </main>
 
         <Footer onNavigate={handleNavigate} />
